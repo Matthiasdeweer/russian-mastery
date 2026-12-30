@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Russian Mastery Studio — Avots Pages 1–100 &amp; 1-Year Fluency</title>
+  <meta name="description" content="Mobile Russian flashcards, stress &amp; audio pronunciation trainer, idioms, daily 2-hour plan, and active-recall tests for mastering Pages 1–100 (A to dead) and conversational Russian." />
+  <meta name="theme-color" content="#16315E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Русский" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div>
+        <h1 class="brand-title">Russian Mastery · Русский</h1>
+        <p class="brand-sub">1,329 Cards · Avots Pages 1–100 (a → dead) · Core &amp; Idioms</p>
+      </div>
+      <div class="top-actions">
+        <button id="btn-auto-audio" class="icon-btn" onclick="toggleAutoAudio()" title="Auto-pronounce on flip">🔊 Auto</button>
+        <button id="btn-sync-modal" class="icon-btn" onclick="openModal('sync-modal')" title="Sync phone &amp; computer">⇄ Sync</button>
+        <button id="btn-install-modal" class="icon-btn" onclick="handleInstallClick()" title="Install on phone">📲 App</button>
+        <button id="btn-theme-toggle" class="icon-btn" onclick="toggleTheme()" aria-label="Toggle dark mode">🌙</button>
+      </div>
+    </header>
+
+    <!-- Progress Stats Strip -->
+    <div class="stats-strip" role="region" aria-label="Learning progress">
+      <div class="stat-chip">
+        <span class="stat-label">Avots Pages</span>
+        <span id="stat-pages" class="stat-val">0/100</span>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-label">Mastered</span>
+        <span id="stat-mastered" class="stat-val">0</span>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-label">Due Today</span>
+        <span id="stat-due" class="stat-val">0</span>
+      </div>
+    </div>
+
+    <!-- Desktop Navigation -->
+    <nav class="desktop-nav" aria-label="Primary sections">
+      <button id="dtab-today" class="desktop-tab active" onclick="switchTab('today')">Today's 2h Plan</button>
+      <button id="dtab-flashcards" class="desktop-tab" onclick="switchTab('flashcards')">Flashcards (SRS)</button>
+      <button id="dtab-quiz" class="desktop-tab" onclick="switchTab('quiz')">Daily &amp; Weekly Tests</button>
+      <button id="dtab-explorer" class="desktop-tab" onclick="switchTab('explorer')">Dictionary &amp; Idioms</button>
+      <button id="dtab-roadmap" class="desktop-tab" onclick="switchTab('roadmap')">52-Week Plan &amp; Sounds</button>
+    </nav>
+
+    <main>
+      <!-- VIEW 1: TODAY'S 2-HOUR MISSION -->
+      <section id="view-today" class="view-section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="eyebrow">Priority #1 · Avots Pocket Dictionary</div>
+              <h2 id="today-page-title" class="section-title">Page 1 of 100</h2>
+            </div>
+            <div style="min-width: 170px;">
+              <select id="active-page-select" class="select" aria-label="Choose active Avots page" onchange="setActivePage(Number(this.value))"></select>
+            </div>
+          </div>
+
+          <div class="progress-track" aria-hidden="true">
+            <div id="avots-progress-fill" class="progress-fill" style="width: 1%"></div>
+          </div>
+
+          <div style="font-size:0.76rem;color:var(--ink-muted);margin-bottom:4px;">Tap any word below to hear Russian pronunciation:</div>
+          <div id="today-word-chips" class="chip-cloud"></div>
+
+          <div class="btn-block-group">
+            <button id="btn-launch-page-cards" class="btn btn-primary" onclick="launchPageFlashcards()">Study This Page</button>
+            <button id="btn-launch-page-test" class="btn" onclick="launchPageQuiz()">Test This Page (10 Qs)</button>
+            <button id="btn-launch-core-cards" class="btn" onclick="launchCoreFlashcards()">+5 Core Words (D–Z)</button>
+          </div>
+        </div>
+
+        <!-- Idiom of the Day -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="eyebrow">Native Expression · Idiom of the Day</div>
+              <h2 id="idiom-ru" class="section-title" style="font-size:1.15rem;"></h2>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button id="btn-idiom-audio" class="icon-btn" onclick="speakDailyIdiom()">🔊 Hear</button>
+              <button id="btn-idiom-next" class="icon-btn" onclick="nextDailyIdiom()">Next ↻</button>
+            </div>
+          </div>
+          <div id="idiom-pron" style="font-family:var(--font-mono);font-size:0.84rem;color:var(--ink-muted);"></div>
+          <div id="idiom-en" style="font-weight:700;font-size:0.92rem;margin-top:6px;"></div>
+          <div id="idiom-lit" style="font-size:0.8rem;color:var(--ink-muted);font-style:italic;margin-top:2px;"></div>
+          <div id="idiom-ex" style="font-size:0.83rem;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);color:var(--ink-muted);"></div>
+        </div>
+
+        <!-- Daily 2-Hour Checklist -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="eyebrow">Daily Habit · 2 Hours / Day</div>
+              <h2 class="section-title">Today's Study Blocks</h2>
+            </div>
+            <span id="checklist-badge" style="font-family:var(--font-mono);font-size:0.8rem;color:var(--ink-muted);">0/6</span>
+          </div>
+          <div id="daily-checklist" class="checklist-grid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: FLASHCARDS (SPACED REPETITION) -->
+      <section id="view-flashcards" class="view-section hidden">
+        <div class="card" style="padding:12px;">
+          <div class="fc-toolbar">
+            <select id="fc-deck-select" class="select" aria-label="Select flashcard deck" onchange="onDeckModeChange()">
+              <option value="avots_page">Avots Dictionary — Single Page (1–100)</option>
+              <option value="avots_week">Avots Dictionary — Weekly 4-Page Set</option>
+              <option value="avots_due">Avots Dictionary — Due Today (SRS)</option>
+              <option value="core_fluency">Core Spoken Russian (D–Z Survival)</option>
+              <option value="idioms">50 Russian Idioms &amp; Phrases</option>
+              <option value="hard">★ Hard / Missed Words</option>
+            </select>
+            <select id="fc-sub-select" class="select" aria-label="Select page or batch" onchange="rebuildQueue()"></select>
+            <select id="fc-dir-select" class="select" aria-label="Card direction" onchange="renderCard()">
+              <option value="en_to_ru">English → Speak Russian + Stress</option>
+              <option value="ru_to_en">Russian + Audio → Understand English</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="fc-stage" class="fc-stage">
+          <div class="fc-meta">
+            <span id="fc-badge">Avots Page 1</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span id="fc-counter">1 / 10</span>
+              <button id="btn-fc-shuffle" class="icon-btn" style="min-height:30px;padding:0 8px;font-size:0.74rem;" onclick="shuffleQueue()">Shuffle</button>
+              <button id="btn-fc-star" class="icon-btn" style="min-height:30px;padding:0 8px;font-size:0.74rem;" onclick="toggleStarCurrent()">☆ Hard</button>
+            </div>
+          </div>
+
+          <div id="fc-tap-area" class="fc-tap-zone" onclick="flipCard()">
+            <div id="fc-front-hint" class="eyebrow">English → Say Russian Aloud</div>
+            <div id="fc-front-word" class="fc-prompt-word"></div>
+            <div id="fc-front-sub" class="fc-pron-line"></div>
+            <div id="fc-tap-prompt" style="margin-top:14px;font-size:0.78rem;color:var(--ink-muted);">Tap card to flip · Swipe left/right to browse</div>
+          </div>
+
+          <div class="fc-audio-bar">
+            <button id="btn-speak-normal" class="btn" onclick="speakCurrent(0.95)">🔊 Russian</button>
+            <button id="btn-speak-slow" class="btn" onclick="speakCurrent(0.62)">🐢 Slow (0.6×)</button>
+          </div>
+
+          <div id="fc-back-area" class="fc-answer hidden">
+            <div id="fc-back-word" class="fc-answer-word"></div>
+            <div id="fc-back-pron" class="fc-pron-line" style="margin-top:4px;"></div>
+            <div id="fc-back-pos" style="font-size:0.78rem;color:var(--ink-muted);margin-top:2px;"></div>
+
+            <div id="fc-ex-box" class="fc-example-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <span class="eyebrow">Example / Usage</span>
+                <button class="icon-btn" style="min-height:28px;padding:0 8px;font-size:0.74rem;" onclick="speakExample()">🔊 Phrase</button>
+              </div>
+              <div id="fc-ex-ru" style="font-weight:700;"></div>
+              <div id="fc-ex-en" style="color:var(--ink-muted);font-size:0.82rem;margin-top:2px;"></div>
+            </div>
+
+            <div class="srs-grid">
+              <button class="srs-btn again" onclick="gradeCard(0)">Again<small>Missed · Repeat</small></button>
+              <button class="srs-btn" onclick="gradeCard(1)">Hard<small>Tomorrow</small></button>
+              <button class="srs-btn good" onclick="gradeCard(2)">Good<small>+3 days</small></button>
+              <button class="srs-btn easy" onclick="gradeCard(3)">Easy<small>Mastered +7d</small></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: DAILY & WEEKLY TESTS -->
+      <section id="view-quiz" class="view-section hidden">
+        <div class="card">
+          <div class="fc-toolbar">
+            <select id="quiz-scope" class="select" aria-label="Test scope">
+              <option value="daily_mix">Daily 15-Q Mix (Page + Core + Idioms)</option>
+              <option value="active_page">Current Avots Page Test (10 Qs)</option>
+              <option value="weekly_exam">Sunday Weekly 4-Page Exam (25 Qs)</option>
+              <option value="cumulative_100">All 100 Pages Challenge (a → dead, 30 Qs)</option>
+              <option value="idioms_only">Russian Idioms Test (15 Qs)</option>
+            </select>
+            <select id="quiz-mode" class="select" aria-label="Question format">
+              <option value="mcq">Multiple Choice (Phone-Friendly)</option>
+              <option value="mixed">Mixed (Choice + Typed Cyrillic)</option>
+              <option value="typing">Typed Cyrillic Only (With Tap Keyboard)</option>
+            </select>
+            <button id="btn-start-quiz" class="btn btn-primary" onclick="startQuiz()">Start Test</button>
+          </div>
+        </div>
+
+        <div id="quiz-stage" class="card">
+          <p style="margin:0;font-size:0.88rem;color:var(--ink-muted);">Tap <strong>Start Test</strong> above to check your memory. Missed words are automatically saved to your <strong>★ Hard Words</strong> deck.</p>
+        </div>
+      </section>
+
+      <!-- VIEW 4: DICTIONARY & IDIOMS EXPLORER -->
+      <section id="view-explorer" class="view-section hidden">
+        <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+          <input id="search-box" class="input" type="search" placeholder="Search English, Russian, or sound (e.g. dead, мёртвый)..." oninput="renderExplorer()" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <select id="exp-track" class="select" aria-label="Filter track" onchange="renderExplorer()">
+              <option value="all">All 1,329 Cards</option>
+              <option value="avots_100">Avots 1–100 (a → dead)</option>
+              <option value="core_fluency">Core Spoken (D–Z)</option>
+              <option value="idioms">50 Idioms</option>
+              <option value="custom">My Added Words</option>
+            </select>
+            <select id="exp-page" class="select" aria-label="Filter Avots page" onchange="renderExplorer()">
+              <option value="0">All Pages</option>
+            </select>
+          </div>
+          <button id="btn-toggle-add-word" class="btn" onclick="toggleAddWordForm()">+ Add Extra Word From My Book</button>
+
+          <div id="add-word-form" class="hidden" style="padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
+            <div class="eyebrow">Add Word From Your Physical Avots Dictionary</div>
+            <input id="cw-en" class="input" type="text" placeholder="English headword (e.g. dazzle)" />
+            <input id="cw-ru" class="input" type="text" placeholder="Russian translation (e.g. ослепля́ть)" />
+            <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:8px;">
+              <input id="cw-pron" class="input" type="text" placeholder="Pronunciation (as-lip-LYAT')" />
+              <input id="cw-page" class="input" type="number" min="1" max="100" value="1" placeholder="Page #" />
+            </div>
+            <button class="btn btn-primary" onclick="saveCustomWord()">Save to My Dictionary</button>
+          </div>
+        </div>
+
+        <div id="exp-summary" style="font-size:0.78rem;color:var(--ink-muted);font-family:var(--font-mono);padding:0 4px;"></div>
+        <div id="exp-list" class="word-list"></div>
+      </section>
+
+      <!-- VIEW 5: 52-WEEK PLAN & PRONUNCIATION LAB -->
+      <section id="view-roadmap" class="view-section hidden">
+        <div class="card">
+          <div class="eyebrow">Tap Any Rule to Hear Native Pronunciation</div>
+          <h2 class="section-title" style="margin-bottom:10px;">Russian Stress &amp; Vowel-Reduction Sound Lab</h2>
+          <div id="sound-lab" class="sound-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="eyebrow">1-Year Blueprint · 4 Pages / Week</div>
+              <h2 class="section-title">52-Week Milestone Checklist</h2>
+            </div>
+            <span id="weeks-badge" style="font-family:var(--font-mono);font-size:0.8rem;color:var(--ink-muted);">0/52</span>
+          </div>
+          <div id="weeks-list" class="checklist-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Thumb-Zone Bottom Tab Bar -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button id="mtab-today" class="nav-item active" onclick="switchTab('today')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Today</span>
+    </button>
+    <button id="mtab-flashcards" class="nav-item" onclick="switchTab('flashcards')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="6" width="16" height="13" rx="2"/><path d="M6 3h14a2 2 0 0 1 2 2v11"/></svg>
+      <span>Cards</span>
+    </button>
+    <button id="mtab-quiz" class="nav-item" onclick="switchTab('quiz')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Tests</span>
+    </button>
+    <button id="mtab-explorer" class="nav-item" onclick="switchTab('explorer')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>Words</span>
+    </button>
+    <button id="mtab-roadmap" class="nav-item" onclick="switchTab('roadmap')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Plan</span>
+    </button>
+  </nav>
+
+  <!-- Install on Phone Modal -->
+  <div id="install-modal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('install-modal')">
+    <div class="modal-sheet">
+      <div class="card-header">
+        <h3 class="section-title">Install on Your Phone (Works Offline)</h3>
+        <button class="icon-btn" onclick="closeModal('install-modal')">✕</button>
+      </div>
+      <div style="font-size:0.88rem;display:flex;flex-direction:column;gap:10px;">
+        <div style="padding:11px;border-radius:8px;background:var(--bg);border:1px solid var(--border);">
+          <strong>iPhone / iPad (Safari):</strong>
+          <ol style="margin:6px 0 0;padding-left:18px;">
+            <li>Tap the <strong>Share</strong> icon (square with arrow pointing up) at the bottom of Safari.</li>
+            <li>Tap <strong>Add to Home Screen</strong> (<em>Sur l'écran d'accueil</em>).</li>
+          </ol>
+        </div>
+        <div style="padding:11px;border-radius:8px;background:var(--bg);border:1px solid var(--border);">
+          <strong>Android (Chrome):</strong>
+          <ol style="margin:6px 0 0;padding-left:18px;">
+            <li>Tap the <strong>⋮ menu</strong> in the top-right corner of Chrome.</li>
+            <li>Tap <strong>Add to Home screen</strong> or <strong>Install app</strong> (<em>Installer l'application</em>).</li>
+          </ol>
+        </div>
+        <p style="margin:0;font-size:0.8rem;color:var(--ink-muted);">Once added, all 1,329 flashcards, idioms, and daily tests load full-screen and work even without internet.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sync Progress Between Phone & Computer Modal -->
+  <div id="sync-modal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('sync-modal')">
+    <div class="modal-sheet">
+      <div class="card-header">
+        <h3 class="section-title">Sync Progress (Phone ↔ Computer)</h3>
+        <button class="icon-btn" onclick="closeModal('sync-modal')">✕</button>
+      </div>
+      <p style="margin:0 0 10px;font-size:0.84rem;color:var(--ink-muted);">Your progress saves automatically on this device. To move progress between your phone and computer, copy your sync code below and paste it on your other device:</p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-primary" onclick="copySyncCode()">1. Copy My Progress Code</button>
+        <textarea id="sync-code-box" class="input" rows="3" style="font-family:var(--font-mono);font-size:13px;" placeholder="Paste sync code from your other device here..."></textarea>
+        <button class="btn" onclick="importSyncCode()">2. Load Pasted Progress Code</button>
+        <div id="sync-status" style="font-size:0.8rem;font-weight:600;color:var(--success);"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

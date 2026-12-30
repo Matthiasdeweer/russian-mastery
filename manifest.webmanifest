@@ -1,0 +1,25 @@
+{
+  "name": "Russian Mastery Studio — Avots Pages 1–100",
+  "short_name": "Русский",
+  "description": "Learn Russian in 1 year: Avots Pocket Dictionary Pages 1–100 (A to dead), Core Spoken Russian, 50 Idioms, Audio Pronunciation & Daily Tests.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8F6F1",
+  "theme_color": "#16315E",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
